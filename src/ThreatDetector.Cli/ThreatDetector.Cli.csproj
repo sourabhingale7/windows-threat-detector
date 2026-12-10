@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>threat-detector</AssemblyName>
+    <RootNamespace>ThreatDetector.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ThreatDetector\ThreatDetector.csproj" />
+  </ItemGroup>
+</Project>

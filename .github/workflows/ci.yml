@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore tests/ThreatDetector.Tests/ThreatDetector.Tests.csproj
+      - name: Build (warnings are errors)
+        run: dotnet build tests/ThreatDetector.Tests/ThreatDetector.Tests.csproj --no-restore -c Release
+      - name: Test with coverage
+        run: dotnet test tests/ThreatDetector.Tests/ThreatDetector.Tests.csproj --no-build -c Release --collect:"XPlat Code Coverage" --logger "console;verbosity=normal"
+      - name: Run against the sample attack scenario
+        shell: bash
+        run: |
+          dotnet run --project src/ThreatDetector.Cli -c Release -- samples/attack-scenario.jsonl || code=$?
+          test "${code:-0}" -eq 2   # exit code 2 means alerts were found, which is expected here
+      - name: Vulnerable package check
+        run: dotnet list tests/ThreatDetector.Tests/ThreatDetector.Tests.csproj package --vulnerable --include-transitive
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 8.0.x
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          languages: csharp
+          queries: security-extended
+      - run: dotnet build src/ThreatDetector.Cli/ThreatDetector.Cli.csproj -c Release
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4

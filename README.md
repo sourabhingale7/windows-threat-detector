@@ -52,7 +52,7 @@ Analysed 23 events with 6 rules: 6 alert(s)
     grantedAccess   0x1fffff
 
 [CRITICAL] WTD-001 Brute force succeeded: failed logons followed by a successful logon
-  host: SRV-APP-02   time: 2026-12-07 09:08:05Z   MITRE: T1110.001
+  host: SRV-APP-02   time: 2026-12-07 09:08:20Z   MITRE: T1110.001
   12 failed logons for 'administrator' from 203.0.113.77 within 10 minutes, then a successful logon.
 
 [HIGH] WTD-003 PowerShell run with an encoded command

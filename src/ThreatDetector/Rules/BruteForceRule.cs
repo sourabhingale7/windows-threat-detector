@@ -26,6 +26,7 @@ public sealed class BruteForceRule(int threshold = 10, TimeSpan? window = null) 
             }
 
             var (start, end, count) = burst.Value;
+            var account = group.First().Field("TargetUserName");  // original spelling for display
             var success = events.FirstOrDefault(e =>
                 e.EventId == 4624 &&
                 e.Computer == group.Key.Computer &&
@@ -42,11 +43,11 @@ public sealed class BruteForceRule(int threshold = 10, TimeSpan? window = null) 
                 ["T1110.001"],
                 group.Key.Computer,
                 compromised ? success!.Timestamp : end,
-                $"{count} failed logons for '{group.Key.User}' from {group.Key.Source} within {_window.TotalMinutes:0} minutes" +
+                $"{count} failed logons for '{account}' from {group.Key.Source} within {_window.TotalMinutes:0} minutes" +
                 (compromised ? ", then a successful logon." : "."),
                 new Dictionary<string, string>
                 {
-                    ["account"] = group.Key.User,
+                    ["account"] = account,
                     ["source"] = group.Key.Source,
                     ["failedLogons"] = count.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["firstFailure"] = start.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
